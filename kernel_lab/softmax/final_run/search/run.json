@@ -1,0 +1,3603 @@
+{
+  "grid": [
+    {
+      "rows": 1,
+      "warps": 1,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 2,
+      "warps": 2,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 4,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    }
+  ],
+  "device": {
+    "device": "NVIDIA GeForce RTX 3080 Ti",
+    "torch": "2.1.2+cu118",
+    "triton": "2.1.0",
+    "cuda": "11.8",
+    "python": "3.10.8"
+  },
+  "z3": "4.13.4",
+  "tests": [
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      3,
+      31,
+      100
+    ],
+    [
+      7,
+      64,
+      -120
+    ],
+    [
+      17,
+      128,
+      0
+    ],
+    [
+      65,
+      97,
+      0
+    ],
+    [
+      257,
+      127,
+      0
+    ],
+    [
+      32771,
+      127,
+      0
+    ]
+  ],
+  "base": {
+    "rows": 1,
+    "warps": 4,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "divide"
+  },
+  "threshold": 0.02,
+  "log": {
+    "grid": [
+      {
+        "turn": 1,
+        "incumbent": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "fixed launch/tile schedule",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0)\n    col = tl.arange(0, 128)\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=0)\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=0)\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "",
+        "status": "accepted",
+        "screen_ms": 0.008750000006330083,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 1,
+                "warps": 1,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 100,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982
+            ],
+            "candidate": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 52.22399905323982,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.13725487958182936,
+          "wins": 5,
+          "accept": true
+        },
+        "elapsed": 0.7592772499999683,
+        "retained": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 2,
+        "incumbent": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 2,
+          "warps": 2,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "fixed launch/tile schedule",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 2 + tl.arange(0, 2)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,12 +3,12 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0)\n-    col = tl.arange(0, 128)\n+    row = tl.program_id(0) * 2 + tl.arange(0, 2)[:, None]\n+    col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n-    z = x - tl.max(x, axis=0)\n+    z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n-    denom = tl.sum(e, axis=0)\n+    denom = tl.sum(e, axis=1)[:, None]\n     out = e / denom\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "not_improved",
+        "screen_ms": 0.011040999993383593,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 1,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 2,
+                "warps": 2,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 101,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 4.470348358154297e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ],
+            "candidate": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.0,
+          "wins": 0,
+          "accept": false
+        },
+        "elapsed": 1.099712457999999,
+        "retained": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 3,
+        "incumbent": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 4,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "fixed launch/tile schedule",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 4 + tl.arange(0, 4)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,12 +3,12 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0)\n-    col = tl.arange(0, 128)\n+    row = tl.program_id(0) * 4 + tl.arange(0, 4)[:, None]\n+    col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n-    z = x - tl.max(x, axis=0)\n+    z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n-    denom = tl.sum(e, axis=0)\n+    denom = tl.sum(e, axis=1)[:, None]\n     out = e / denom\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "not_improved",
+        "screen_ms": 0.013832999968599324,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 1,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 4,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 102,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ],
+            "candidate": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.0,
+          "wins": 0,
+          "accept": false
+        },
+        "elapsed": 0.7761946250000165,
+        "retained": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 4,
+        "incumbent": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "fixed launch/tile schedule",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,12 +3,12 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0)\n-    col = tl.arange(0, 128)\n+    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n-    z = x - tl.max(x, axis=0)\n+    z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n-    denom = tl.sum(e, axis=0)\n+    denom = tl.sum(e, axis=1)[:, None]\n     out = e / denom\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "not_improved",
+        "screen_ms": 0.013999999964653398,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 1,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 103,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 4.470348358154297e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.1920928955078125e-07
+            }
+          ],
+          "order": [
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ],
+            "candidate": [
+              44.03200000524521,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.0,
+          "wins": 2,
+          "accept": false
+        },
+        "elapsed": 2.3639026670000476,
+        "retained": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      }
+    ],
+    "dynamic": [
+      {
+        "turn": 1,
+        "incumbent": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "当前实现每行一个 program，仅处理单行且用 1-D 归约；对于 M=32771 行会产生大量小 block、加载/计算并行度低。改为 rows=8 的 2-D 行 tile：每个 program 处理 8 行，grid=ceil(M/8)，行/列掩码同时保护 load/store，padding 仍用 -inf 以便在 N<128 时保持 max/sum 正确；归约轴改为 axis=1，并对分母做广播除法。这样每个 block 处理 8×128 元素，减少 program 数量并提高行内并行度，同时保持 1<=M<=65536、1<=N<=128 全形状正确且不做分配 padding。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,12 +3,12 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0)\n-    col = tl.arange(0, 128)\n+    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n-    z = x - tl.max(x, axis=0)\n+    z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n-    denom = tl.sum(e, axis=0)\n+    denom = tl.sum(e, axis=1)[:, None]\n     out = e / denom\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "accepted",
+        "screen_ms": 0.013207999984388152,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 100,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              59.39200147986412,
+              53.247999399900436,
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982
+            ],
+            "candidate": [
+              45.05600035190582,
+              44.03200000524521,
+              45.05600035190582,
+              44.03200000524521,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 52.22399905323982,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.13725487958182936,
+          "wins": 5,
+          "accept": true
+        },
+        "elapsed": 3.1430161659999953,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 2,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        },
+        "rationale": "当前实现已采用 rows=8 分块、axis=1 归约、广播分母，并在 32771x127 上较 incumbent 提升约 13.7%。剩余瓶颈主要在归一化阶段的除法延迟；在不改变分块、掩码与 pad 语义的前提下，将 norm 从 divide 改为 reciprocal（先取 denom 倒数再相乘）可减少高成本除法指令，并保持 FP32 softmax 数值稳定，同时覆盖 1<=M<=65536、1<=N<=128 的全部形状。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e * (1.0 / denom)\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -10,5 +10,5 @@\n     z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n     denom = tl.sum(e, axis=1)[:, None]\n-    out = e / denom\n+    out = e * (1.0 / denom)\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "not_improved",
+        "screen_ms": 0.02262499998550993,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "reciprocal"
+              }
+            },
+            "seed": 101,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521,
+              44.03200000524521
+            ],
+            "candidate": [
+              45.05600035190582,
+              44.03200000524521,
+              44.03200000524521,
+              45.05600035190582,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.0,
+          "wins": 2,
+          "accept": false
+        },
+        "elapsed": 3.049870207999959,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 3,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 16,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "当前 kernel 已是 rows=8 的 2-D 行 tile 版本，瓶颈主要在 32771x127 下每行 128 lane 的载荷与归约开销。已尝试 reciprocal 归一化未带来收益，因此本轮不改 norm，转而扩大每个 program 处理的行数到 16，以提高行间 ILP、减少 grid 启动与归约调度开销；load/store 仍保留 row 与 col 双掩码，pad=-inf 保持 FP32 数值稳定，rows=16 仍满足 M、N 任意形状且不做分配 padding。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 16 + tl.arange(0, 16)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,7 +3,7 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    row = tl.program_id(0) * 16 + tl.arange(0, 16)[:, None]\n     col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n",
+        "status": "not_improved",
+        "screen_ms": 0.026083000022936176,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 16,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 102,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521
+            ],
+            "candidate": [
+              47.10400104522705,
+              47.10400104522705,
+              46.08000069856644,
+              46.08000069856644,
+              46.08000069856644
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 46.08000069856644
+          }
+        },
+        "decision": {
+          "gain": -0.022727280243757697,
+          "wins": 0,
+          "accept": false
+        },
+        "elapsed": 5.992351165999992,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 4,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 2,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        },
+        "rationale": "上一轮 rows=16、warps=4 因行块增大后每块工作集和寄存器占用上升而变慢（45.06→46.08），因此不再增大每块行数。行块8能较好覆盖 32771 行的不完整尾部；关键改在列方向的访存掩码：N<=128 且实际 N=127（M*N 连续存储），对行有效但列越界的 lane 仍读取同一行 128 宽度区域时可能跨入下一行甚至越界，安全但使 mask 成为双条件。保持 load/store 均为 both 以维持正确性，改 norm 为 reciprocal 在数学上等价且可能把每元素除法变为乘倒数，但上轮显示 reciprocal 与 divide 持平，收益取决于编译器是否已把除法转为倒数；本次将 warps 从4降到2，在 rows=8 的 2-D tile 下每程序128*8元素，减少 CTA 数量与调度开销、提高每个 CTA 的寄存器和共享内存余量，期望在 127 列短行场景降低启动/调度延迟。保留 pad=-inf 使被 mask 的元素不参与最大值与求和，避免 NaN 与错误归一化。N<=128 的全列 128 向量化加上 axis=1 的横向归约保持稳定。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e * (1.0 / denom)\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -10,5 +10,5 @@\n     z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n     denom = tl.sum(e, axis=1)[:, None]\n-    out = e / denom\n+    out = e * (1.0 / denom)\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "status": "accepted",
+        "screen_ms": 0.027167000041572464,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 2,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "reciprocal"
+              }
+            },
+            "seed": 103,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.1920928955078125e-07
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.1920928955078125e-07
+            }
+          ],
+          "order": [
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521
+            ],
+            "candidate": [
+              45.05600035190582,
+              44.03200000524521,
+              44.03200000524521,
+              44.03200000524521,
+              44.03200000524521
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 44.03200000524521
+          }
+        },
+        "decision": {
+          "gain": 0.022727280243757808,
+          "wins": 3,
+          "accept": true
+        },
+        "elapsed": 5.324758750000001,
+        "retained": {
+          "rows": 8,
+          "warps": 2,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        }
+      }
+    ],
+    "smt": [
+      {
+        "turn": 1,
+        "incumbent": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "将调度从每行一个program改为2D行块（rows=8）：grid改为ceil(M/rows)，并改用tl.program_id(0)*rows+tile行偏移；softmax归约从axis=0的一维改为axis=1的二维行内归约，分母按行广播。这样减少了program数量与标量/向量调度开销，同时保持127列在128 lane内、每个shape（1<=M<=65536, 1<=N<=128）仍由row/col双mask保护，不引入padding分配；保持稳定FP32数值路径（x-max后exp，divide归一化，masked load填-inf）。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,12 +3,12 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0)\n-    col = tl.arange(0, 128)\n+    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n-    z = x - tl.max(x, axis=0)\n+    z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n-    denom = tl.sum(e, axis=0)\n+    denom = tl.sum(e, axis=1)[:, None]\n     out = e / denom\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "smt": {
+          "status": "unsat"
+        },
+        "status": "accepted",
+        "screen_ms": 48.377625000000535,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 1,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 100,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 7.450580596923828e-09
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              60.416001826524734,
+              60.416001826524734,
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982
+            ],
+            "candidate": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 52.22399905323982,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.13725487958182936,
+          "wins": 5,
+          "accept": true
+        },
+        "elapsed": 2.8682410420000224,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 2,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 16,
+          "warps": 8,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "当前候选已经是 rows=8、warps=4、双端 both mask、-inf padding 和 divide 归一化，且与 source 完全一致；因此任何合法候选都必须至少改变一个代码级字段，否则只是重复 patch。由于目标是 32771x127，行数不是 8 的倍数且列数接近 128，我优先尝试 rows=16 来降低每个 program 的启动/归约开销，并保持安全的 both mask 与 -inf padding；同时把 warps 提到 8，以匹配更大的 16x128 tile 并减少单行归约的资源竞争。该改写仍满足 1<=M<=65536、1<=N<=128，且不引入任何 allocation padding。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 16 + tl.arange(0, 16)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,7 +3,7 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    row = tl.program_id(0) * 16 + tl.arange(0, 16)[:, None]\n     col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n",
+        "smt": {
+          "status": "unsat"
+        },
+        "status": "not_improved",
+        "screen_ms": 5.173292000051788,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 16,
+                "warps": 8,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 101,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521,
+              45.05600035190582,
+              45.05600035190582
+            ],
+            "candidate": [
+              46.08000069856644,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": 0.0,
+          "wins": 0,
+          "accept": false
+        },
+        "elapsed": 8.99322087500002,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 3,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 32,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "rationale": "当前实现针对 32771x127 已用 rows=8、4 warps、-inf 填充和除法，但 128 列仍按标量生成完整行宽，网格为 ceil(M/8)。将 rows 提升到 32 并保持 128 列 tile，可把网格从 4096 降到 1024，显著减少 program 启动与行 tile 调度开销；每个 program 处理 32 行，沿 axis=1 的行内归约与广播保持不变。load/store 仍同时守卫 row 与 col，pad 仍为 -inf，norm 仍用除法，确保 N<128 时掩码位置不参与 softmax，且所有 1<=M<=65536、1<=N<=128 形状语义不变。不引入额外分配或 padding。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 32 + tl.arange(0, 32)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e / denom\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -3,7 +3,7 @@\n \n @triton.jit\n def softmax(X, Y, M, N):\n-    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n+    row = tl.program_id(0) * 32 + tl.arange(0, 32)[:, None]\n     col = tl.arange(0, 128)[None, :]\n     idx = row * N + col\n     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n",
+        "smt": {
+          "status": "unsat"
+        },
+        "status": "not_improved",
+        "screen_ms": 4.973375000020042,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 32,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              }
+            },
+            "seed": 102,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.2351741790771484e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 5.960464477539063e-08
+            }
+          ],
+          "order": [
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521,
+              45.05600035190582
+            ],
+            "candidate": [
+              56.32000043988228,
+              55.296000093221664,
+              52.22399905323982,
+              52.22399905323982,
+              52.22399905323982
+            ]
+          },
+          "median": {
+            "incumbent": 45.05600035190582,
+            "candidate": 52.22399905323982
+          }
+        },
+        "decision": {
+          "gain": -0.15909087902496877,
+          "wins": 0,
+          "accept": false
+        },
+        "elapsed": 4.613527125000019,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      {
+        "turn": 4,
+        "incumbent": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "plan": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        },
+        "rationale": "上一轮 8 行块、4 warps、双边界掩码、-inf 填充和除法已是当前最优；16 行和 32 行并未降低延迟。本轮只做一次代码级重写并保持阈值不变：将 softmax 的归一化从除法改为乘以倒数的形式。由于 32771x127 的主要开销在访存与归约而非标量除法，预计延迟改善有限，但可作为上一反馈后对替代写法的最后探索。",
+        "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e * (1.0 / denom)\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "diff": "--- best.py\n+++ candidate.py\n@@ -10,5 +10,5 @@\n     z = x - tl.max(x, axis=1)[:, None]\n     e = tl.exp(z)\n     denom = tl.sum(e, axis=1)[:, None]\n-    out = e / denom\n+    out = e * (1.0 / denom)\n     tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+        "smt": {
+          "status": "unsat"
+        },
+        "status": "not_improved",
+        "screen_ms": 5.549042000041027,
+        "gpu": {
+          "request": {
+            "plans": {
+              "incumbent": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "divide"
+              },
+              "candidate": {
+                "rows": 8,
+                "warps": 4,
+                "load": "both",
+                "store": "both",
+                "pad": "-inf",
+                "norm": "reciprocal"
+              }
+            },
+            "seed": 103,
+            "rounds": 5,
+            "eager": false
+          },
+          "status": "ok",
+          "failed": {},
+          "tests": [
+            {
+              "key": "incumbent",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "candidate",
+              "m": 1,
+              "n": 1,
+              "shift": 0,
+              "max_abs": 0.0
+            },
+            {
+              "key": "incumbent",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 3,
+              "n": 31,
+              "shift": 100,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 7,
+              "n": 64,
+              "shift": -120,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 17,
+              "n": 128,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "candidate",
+              "m": 65,
+              "n": 97,
+              "shift": 0,
+              "max_abs": 1.4901161193847656e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "candidate",
+              "m": 257,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 2.9802322387695312e-08
+            },
+            {
+              "key": "incumbent",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.1920928955078125e-07
+            },
+            {
+              "key": "candidate",
+              "m": 32771,
+              "n": 127,
+              "shift": 0,
+              "max_abs": 1.1920928955078125e-07
+            }
+          ],
+          "order": [
+            [
+              "incumbent",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "candidate",
+              "incumbent"
+            ],
+            [
+              "incumbent",
+              "candidate"
+            ]
+          ],
+          "us": {
+            "incumbent": [
+              45.05600035190582,
+              44.03200000524521,
+              44.03200000524521,
+              44.03200000524521,
+              45.05600035190582
+            ],
+            "candidate": [
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              45.05600035190582,
+              44.03200000524521
+            ]
+          },
+          "median": {
+            "incumbent": 44.03200000524521,
+            "candidate": 45.05600035190582
+          }
+        },
+        "decision": {
+          "gain": -0.02325582182364272,
+          "wins": 1,
+          "accept": false
+        },
+        "elapsed": 3.1558455420000087,
+        "retained": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      }
+    ]
+  },
+  "best": {
+    "grid": {
+      "rows": 1,
+      "warps": 1,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    "dynamic": {
+      "rows": 8,
+      "warps": 2,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    },
+    "smt": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    }
+  },
+  "baseline": {
+    "request": {
+      "plans": {
+        "base": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      "seed": 41,
+      "rounds": 5,
+      "eager": true
+    },
+    "status": "ok",
+    "failed": {},
+    "tests": [
+      {
+        "key": "base",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "torch",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 7.450580596923828e-09
+      },
+      {
+        "key": "torch",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "torch",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "torch",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "torch",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "torch",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      },
+      {
+        "key": "torch",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 0.0
+      }
+    ],
+    "order": [
+      [
+        "base",
+        "torch"
+      ],
+      [
+        "base",
+        "torch"
+      ],
+      [
+        "torch",
+        "base"
+      ],
+      [
+        "torch",
+        "base"
+      ],
+      [
+        "base",
+        "torch"
+      ]
+    ],
+    "us": {
+      "base": [
+        60.416001826524734,
+        60.416001826524734,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982
+      ],
+      "torch": [
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582
+      ]
+    },
+    "median": {
+      "base": 52.22399905323982,
+      "torch": 45.05600035190582
+    }
+  },
+  "traces": {
+    "grid": {
+      "events": [],
+      "calls": 0,
+      "ms": 47688,
+      "input": 0,
+      "output": 0
+    },
+    "dynamic": {
+      "events": [
+        {
+          "title": "模型请求 #1",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 1, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0)\\n    col = tl.arange(0, 128)\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=0)\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=0)\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [], \"remaining\": 4}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 563,
+              "completion_tokens": 193,
+              "total_tokens": 756,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 179
+            },
+            "模型原文": "{\"analysis\":\"当前实现每行一个 program，仅处理单行且用 1-D 归约；对于 M=32771 行会产生大量小 block、加载/计算并行度低。改为 rows=8 的 2-D 行 tile：每个 program 处理 8 行，grid=ceil(M/8)，行/列掩码同时保护 load/store，padding 仍用 -inf 以便在 N<128 时保持 max/sum 正确；归约轴改为 axis=1，并对分母做广播除法。这样每个 block 处理 8×128 元素，减少 program 数量并提高行内并行度，同时保持 1<=M<=65536、1<=N<=128 全形状正确且不做分配 padding。\",\"patch\":{\"rows\":8,\"warps\":4,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"divide\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 2375
+        },
+        {
+          "title": "模型请求 #2",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 3}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 740,
+              "completion_tokens": 162,
+              "total_tokens": 902,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 484
+            },
+            "模型原文": "{\"analysis\": \"当前实现已采用 rows=8 分块、axis=1 归约、广播分母，并在 32771x127 上较 incumbent 提升约 13.7%。剩余瓶颈主要在归一化阶段的除法延迟；在不改变分块、掩码与 pad 语义的前提下，将 norm 从 divide 改为 reciprocal（先取 denom 倒数再相乘）可减少高成本除法指令，并保持 FP32 softmax 数值稳定，同时覆盖 1<=M<=65536、1<=N<=128 的全部形状。\", \"patch\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 1541
+        },
+        {
+          "title": "模型请求 #3",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}, \"status\": \"not_improved\", \"decision\": {\"gain\": 0.0, \"wins\": 2, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 2}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 889,
+              "completion_tokens": 163,
+              "total_tokens": 1052,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 249
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"当前 kernel 已是 rows=8 的 2-D 行 tile 版本，瓶颈主要在 32771x127 下每行 128 lane 的载荷与归约开销。已尝试 reciprocal 归一化未带来收益，因此本轮不改 norm，转而扩大每个 program 处理的行数到 16，以提高行间 ILP、减少 grid 启动与归约调度开销；load/store 仍保留 row 与 col 双掩码，pad=-inf 保持 FP32 数值稳定，rows=16 仍满足 M、N 任意形状且不做分配 padding。\",\"patch\":{\"rows\":16,\"warps\":4,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"divide\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 2182
+        },
+        {
+          "title": "模型请求 #4",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}, \"status\": \"not_improved\", \"decision\": {\"gain\": 0.0, \"wins\": 2, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 16, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"not_improved\", \"decision\": {\"gain\": -0.022727280243757697, \"wins\": 0, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 46.08000069856644}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 1}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 1042,
+              "completion_tokens": 328,
+              "total_tokens": 1370,
+              "prompt_tokens_details": {
+                "cached_tokens": 768
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 768,
+              "prompt_cache_miss_tokens": 274
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"上一轮 rows=16、warps=4 因行块增大后每块工作集和寄存器占用上升而变慢（45.06→46.08），因此不再增大每块行数。行块8能较好覆盖 32771 行的不完整尾部；关键改在列方向的访存掩码：N<=128 且实际 N=127（M*N 连续存储），对行有效但列越界的 lane 仍读取同一行 128 宽度区域时可能跨入下一行甚至越界，安全但使 mask 成为双条件。保持 load/store 均为 both 以维持正确性，改 norm 为 reciprocal 在数学上等价且可能把每元素除法变为乘倒数，但上轮显示 reciprocal 与 divide 持平，收益取决于编译器是否已把除法转为倒数；本次将 warps 从4降到2，在 rows=8 的 2-D tile 下每程序128*8元素，减少 CTA 数量与调度开销、提高每个 CTA 的寄存器和共享内存余量，期望在 127 列短行场景降低启动/调度延迟。保留 pad=-inf 使被 mask 的元素不参与最大值与求和，避免 NaN 与错误归一化。N<=128 的全列 128 向量化加上 axis=1 的横向归约保持稳定。\",\"patch\":{\"rows\":8,\"warps\":2,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"reciprocal\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 4002
+        }
+      ],
+      "calls": 4,
+      "ms": 47688,
+      "input": 3234,
+      "output": 846,
+      "estimate": 0.013236
+    },
+    "smt": {
+      "events": [
+        {
+          "title": "模型请求 #1",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"bounded SMT + dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 1, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0)\\n    col = tl.arange(0, 128)\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=0)\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=0)\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [], \"remaining\": 4}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 568,
+              "completion_tokens": 177,
+              "total_tokens": 745,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 184
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"将调度从每行一个program改为2D行块（rows=8）：grid改为ceil(M/rows)，并改用tl.program_id(0)*rows+tile行偏移；softmax归约从axis=0的一维改为axis=1的二维行内归约，分母按行广播。这样减少了program数量与标量/向量调度开销，同时保持127列在128 lane内、每个shape（1<=M<=65536, 1<=N<=128）仍由row/col双mask保护，不引入padding分配；保持稳定FP32数值路径（x-max后exp，divide归一化，masked load填-inf）。\",\"patch\":{\"rows\":8,\"warps\":4,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"divide\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 2029
+        },
+        {
+          "title": "模型请求 #2",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"bounded SMT + dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 3}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 756,
+              "completion_tokens": 194,
+              "total_tokens": 950,
+              "prompt_tokens_details": {
+                "cached_tokens": 512
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 512,
+              "prompt_cache_miss_tokens": 244
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"当前候选已经是 rows=8、warps=4、双端 both mask、-inf padding 和 divide 归一化，且与 source 完全一致；因此任何合法候选都必须至少改变一个代码级字段，否则只是重复 patch。由于目标是 32771x127，行数不是 8 的倍数且列数接近 128，我优先尝试 rows=16 来降低每个 program 的启动/归约开销，并保持安全的 both mask 与 -inf padding；同时把 warps 提到 8，以匹配更大的 16x128 tile 并减少单行归约的资源竞争。该改写仍满足 1<=M<=65536、1<=N<=128，且不引入任何 allocation padding。\",\"patch\":{\"rows\":16,\"warps\":8,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"divide\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 8210
+        },
+        {
+          "title": "模型请求 #3",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"bounded SMT + dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 16, \"warps\": 8, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"not_improved\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": 0.0, \"wins\": 0, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 2}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 915,
+              "completion_tokens": 213,
+              "total_tokens": 1128,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 275
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"当前实现针对 32771x127 已用 rows=8、4 warps、-inf 填充和除法，但 128 列仍按标量生成完整行宽，网格为 ceil(M/8)。将 rows 提升到 32 并保持 128 列 tile，可把网格从 4096 降到 1024，显著减少 program 启动与行 tile 调度开销；每个 program 处理 32 行，沿 axis=1 的行内归约与广播保持不变。load/store 仍同时守卫 row 与 col，pad 仍为 -inf，norm 仍用除法，确保 N<128 时掩码位置不参与 softmax，且所有 1<=M<=65536、1<=N<=128 形状语义不变。不引入额外分配或 padding。\",\"patch\":{\"rows\":32,\"warps\":4,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"divide\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 2754
+        },
+        {
+          "title": "模型请求 #4",
+          "details": {
+            "请求体": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+                },
+                {
+                  "role": "user",
+                  "content": "{\"verification\": \"bounded SMT + dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e / denom\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"accepted\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": 0.13725487958182936, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 52.22399905323982, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 16, \"warps\": 8, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"not_improved\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": 0.0, \"wins\": 0, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}, {\"plan\": {\"rows\": 32, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"divide\"}, \"status\": \"not_improved\", \"smt\": {\"status\": \"unsat\"}, \"decision\": {\"gain\": -0.15909087902496877, \"wins\": 0, \"accept\": false}, \"median\": {\"incumbent\": 45.05600035190582, \"candidate\": 52.22399905323982}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 1}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "max_tokens": 4096,
+              "response_format": {
+                "type": "json_object"
+              }
+            },
+            "用量": {
+              "prompt_tokens": 1079,
+              "completion_tokens": 143,
+              "total_tokens": 1222,
+              "prompt_tokens_details": {
+                "cached_tokens": 896
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 896,
+              "prompt_cache_miss_tokens": 183
+            },
+            "模型原文": "{\"type\":\"json_object\",\"analysis\":\"上一轮 8 行块、4 warps、双边界掩码、-inf 填充和除法已是当前最优；16 行和 32 行并未降低延迟。本轮只做一次代码级重写并保持阈值不变：将 softmax 的归一化从除法改为乘以倒数的形式。由于 32771x127 的主要开销在访存与归约而非标量除法，预计延迟改善有限，但可作为上一反馈后对替代写法的最后探索。\",\"patch\":{\"rows\":8,\"warps\":4,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"reciprocal\"}}",
+            "结束原因": "stop"
+          },
+          "model_call": true,
+          "ms": 2038
+        }
+      ],
+      "calls": 4,
+      "ms": 47688,
+      "input": 3318,
+      "output": 727,
+      "estimate": 0.012452
+    }
+  },
+  "holdout": {
+    "request": {
+      "plans": {
+        "base": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "grid": {
+          "rows": 1,
+          "warps": 1,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "dynamic": {
+          "rows": 8,
+          "warps": 2,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        },
+        "smt": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        }
+      },
+      "seed": 20261223,
+      "rounds": 11,
+      "eager": true
+    },
+    "status": "ok",
+    "failed": {},
+    "tests": [
+      {
+        "key": "base",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "grid",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "dynamic",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "smt",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "torch",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "grid",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "dynamic",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "smt",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "torch",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "grid",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "dynamic",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "smt",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "torch",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "grid",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 7.450580596923828e-09
+      },
+      {
+        "key": "dynamic",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 7.450580596923828e-09
+      },
+      {
+        "key": "smt",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 7.450580596923828e-09
+      },
+      {
+        "key": "torch",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "grid",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "dynamic",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "smt",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "torch",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "grid",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "dynamic",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "smt",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "torch",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 1.1920928955078125e-07
+      },
+      {
+        "key": "grid",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      },
+      {
+        "key": "dynamic",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      },
+      {
+        "key": "smt",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 1.1920928955078125e-07
+      },
+      {
+        "key": "torch",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 0.0
+      }
+    ],
+    "order": [
+      [
+        "grid",
+        "smt",
+        "dynamic",
+        "base",
+        "torch"
+      ],
+      [
+        "dynamic",
+        "grid",
+        "smt",
+        "torch",
+        "base"
+      ],
+      [
+        "smt",
+        "grid",
+        "dynamic",
+        "base",
+        "torch"
+      ],
+      [
+        "grid",
+        "torch",
+        "smt",
+        "dynamic",
+        "base"
+      ],
+      [
+        "grid",
+        "torch",
+        "dynamic",
+        "smt",
+        "base"
+      ],
+      [
+        "grid",
+        "smt",
+        "base",
+        "torch",
+        "dynamic"
+      ],
+      [
+        "torch",
+        "base",
+        "grid",
+        "smt",
+        "dynamic"
+      ],
+      [
+        "dynamic",
+        "grid",
+        "torch",
+        "smt",
+        "base"
+      ],
+      [
+        "dynamic",
+        "smt",
+        "grid",
+        "torch",
+        "base"
+      ],
+      [
+        "base",
+        "grid",
+        "smt",
+        "dynamic",
+        "torch"
+      ],
+      [
+        "grid",
+        "smt",
+        "base",
+        "torch",
+        "dynamic"
+      ]
+    ],
+    "us": {
+      "base": [
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982,
+        52.22399905323982
+      ],
+      "grid": [
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582
+      ],
+      "dynamic": [
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521
+      ],
+      "smt": [
+        45.05600035190582,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        45.05600035190582,
+        44.03200000524521,
+        45.05600035190582,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521
+      ],
+      "torch": [
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582
+      ]
+    },
+    "median": {
+      "base": 52.22399905323982,
+      "grid": 45.05600035190582,
+      "dynamic": 44.03200000524521,
+      "smt": 44.03200000524521,
+      "torch": 45.05600035190582
+    }
+  }
+}

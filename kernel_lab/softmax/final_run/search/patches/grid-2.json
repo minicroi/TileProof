@@ -1,0 +1,27 @@
+{
+  "incumbent": {
+    "rows": 1,
+    "warps": 1,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "divide"
+  },
+  "plan": {
+    "rows": 2,
+    "warps": 2,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "divide"
+  },
+  "retained": {
+    "rows": 1,
+    "warps": 1,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "divide"
+  },
+  "status": "not_improved"
+}

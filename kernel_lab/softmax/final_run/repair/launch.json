@@ -1,0 +1,18 @@
+{
+  "before": {
+    "rows": 8,
+    "warps": 4,
+    "load": "both",
+    "store": "rows",
+    "pad": "-inf",
+    "norm": "reciprocal"
+  },
+  "after": {
+    "rows": 8,
+    "warps": 8,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "reciprocal"
+  }
+}

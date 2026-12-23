@@ -1,0 +1,19 @@
+--- best.py
++++ candidate.py
+@@ -3,12 +3,12 @@
+ 
+ @triton.jit
+ def softmax(X, Y, M, N):
+-    row = tl.program_id(0)
+-    col = tl.arange(0, 128)
++    row = tl.program_id(0) * 2 + tl.arange(0, 2)[:, None]
++    col = tl.arange(0, 128)[None, :]
+     idx = row * N + col
+     x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))
+-    z = x - tl.max(x, axis=0)
++    z = x - tl.max(x, axis=1)[:, None]
+     e = tl.exp(z)
+-    denom = tl.sum(e, axis=0)
++    denom = tl.sum(e, axis=1)[:, None]
+     out = e / denom
+     tl.store(Y + idx, out, mask=(row < M) & (col < N))

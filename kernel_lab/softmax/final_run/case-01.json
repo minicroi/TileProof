@@ -1,0 +1,194 @@
+{
+  "request": {
+    "plans": {
+      "base": {
+        "rows": 1,
+        "warps": 4,
+        "load": "both",
+        "store": "both",
+        "pad": "-inf",
+        "norm": "divide"
+      },
+      "grid": {
+        "rows": 1,
+        "warps": 1,
+        "load": "both",
+        "store": "both",
+        "pad": "-inf",
+        "norm": "divide"
+      },
+      "dynamic": {
+        "rows": 8,
+        "warps": 2,
+        "load": "both",
+        "store": "both",
+        "pad": "-inf",
+        "norm": "reciprocal"
+      },
+      "smt": {
+        "rows": 8,
+        "warps": 4,
+        "load": "both",
+        "store": "both",
+        "pad": "-inf",
+        "norm": "divide"
+      },
+      "old_dynamic": {
+        "rows": 4,
+        "warps": 2,
+        "load": "both",
+        "store": "both",
+        "pad": "-inf",
+        "norm": "reciprocal"
+      }
+    },
+    "seed": 9001,
+    "rounds": 5,
+    "eager": true,
+    "case": [
+      512,
+      32,
+      "offset"
+    ]
+  },
+  "status": "ok",
+  "failed": {},
+  "tests": [
+    {
+      "key": "base",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 5.960464477539063e-08
+    },
+    {
+      "key": "grid",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 5.960464477539063e-08
+    },
+    {
+      "key": "dynamic",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 5.960464477539063e-08
+    },
+    {
+      "key": "smt",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 5.960464477539063e-08
+    },
+    {
+      "key": "old_dynamic",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 5.960464477539063e-08
+    },
+    {
+      "key": "torch",
+      "m": 512,
+      "n": 32,
+      "shift": 0,
+      "max_abs": 0.0
+    }
+  ],
+  "order": [
+    [
+      "smt",
+      "grid",
+      "torch",
+      "old_dynamic",
+      "dynamic",
+      "base"
+    ],
+    [
+      "smt",
+      "grid",
+      "dynamic",
+      "base",
+      "torch",
+      "old_dynamic"
+    ],
+    [
+      "smt",
+      "base",
+      "grid",
+      "dynamic",
+      "torch",
+      "old_dynamic"
+    ],
+    [
+      "base",
+      "torch",
+      "dynamic",
+      "grid",
+      "smt",
+      "old_dynamic"
+    ],
+    [
+      "dynamic",
+      "old_dynamic",
+      "base",
+      "grid",
+      "smt",
+      "torch"
+    ]
+  ],
+  "us": {
+    "base": [
+      6.144000217318535,
+      6.144000217318535,
+      6.144000217318535,
+      5.119999870657921,
+      6.144000217318535
+    ],
+    "grid": [
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921
+    ],
+    "dynamic": [
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921
+    ],
+    "smt": [
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921
+    ],
+    "old_dynamic": [
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921
+    ],
+    "torch": [
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921,
+      5.119999870657921
+    ]
+  },
+  "median": {
+    "base": 6.144000217318535,
+    "grid": 5.119999870657921,
+    "dynamic": 5.119999870657921,
+    "smt": 5.119999870657921,
+    "old_dynamic": 5.119999870657921,
+    "torch": 5.119999870657921
+  }
+}

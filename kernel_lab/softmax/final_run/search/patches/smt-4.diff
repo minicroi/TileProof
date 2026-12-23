@@ -1,0 +1,9 @@
+--- best.py
++++ candidate.py
+@@ -10,5 +10,5 @@
+     z = x - tl.max(x, axis=1)[:, None]
+     e = tl.exp(z)
+     denom = tl.sum(e, axis=1)[:, None]
+-    out = e / denom
++    out = e * (1.0 / denom)
+     tl.store(Y + idx, out, mask=(row < M) & (col < N))

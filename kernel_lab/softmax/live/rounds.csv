@@ -1,0 +1,13 @@
+arm,round,rows,warps,load,store,pad,norm,status,before_us,proposed_us,retained_us,offline_smt,elapsed
+grid,1,1,1,both,both,-inf,divide,accepted,52.22399905323982,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",1.066068125000001
+grid,2,1,2,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",1.8041562500000055
+grid,3,1,8,both,both,-inf,divide,not_improved,45.05600035190582,95.23200243711472,45.05600035190582,"{""status"": ""unsat""}",1.1421764590000123
+grid,4,1,16,both,both,-inf,divide,not_improved,45.05600035190582,196.60800695419312,45.05600035190582,"{""status"": ""unsat""}",1.2227604999999926
+dynamic,1,8,4,both,both,-inf,reciprocal,accepted,53.247999399900436,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",2.8624240420000007
+dynamic,2,8,4,both,rows,-inf,reciprocal,rejected_concrete,,,,"{""status"": ""sat"", ""op"": ""store"", ""M"": 1, ""N"": 1, ""pid"": 0, ""lane"": 0, ""col"": 1, ""row"": 0, ""index"": 1}",2.572188125000011
+dynamic,3,16,8,both,both,-inf,reciprocal,not_improved,45.05600035190582,46.08000069856644,45.05600035190582,"{""status"": ""unsat""}",2.635457083999995
+dynamic,4,4,2,both,both,-inf,reciprocal,accepted,45.05600035190582,44.03200000524521,44.03200000524521,"{""status"": ""unsat""}",2.5245114589999957
+smt,1,8,4,both,both,-inf,divide,accepted,52.22399905323982,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",2.7605002909999996
+smt,2,8,8,both,both,-inf,reciprocal,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",2.976189208000008
+smt,3,4,4,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",3.388018833000004
+smt,4,16,8,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",3.1342648750000137

@@ -1,0 +1,169 @@
+{
+  "schedule": [
+    {
+      "rows": 1,
+      "warps": 1,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 2,
+      "warps": 2,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 4,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    }
+  ],
+  "cases": [
+    [
+      512,
+      32,
+      "normal"
+    ],
+    [
+      512,
+      32,
+      "offset"
+    ],
+    [
+      512,
+      32,
+      "peaked"
+    ],
+    [
+      513,
+      33,
+      "normal"
+    ],
+    [
+      513,
+      33,
+      "offset"
+    ],
+    [
+      513,
+      33,
+      "peaked"
+    ],
+    [
+      4096,
+      64,
+      "normal"
+    ],
+    [
+      4096,
+      64,
+      "offset"
+    ],
+    [
+      4096,
+      64,
+      "peaked"
+    ],
+    [
+      4099,
+      63,
+      "normal"
+    ],
+    [
+      4099,
+      63,
+      "offset"
+    ],
+    [
+      4099,
+      63,
+      "peaked"
+    ],
+    [
+      8191,
+      97,
+      "normal"
+    ],
+    [
+      8191,
+      97,
+      "offset"
+    ],
+    [
+      8191,
+      97,
+      "peaked"
+    ],
+    [
+      16384,
+      128,
+      "normal"
+    ],
+    [
+      16384,
+      128,
+      "offset"
+    ],
+    [
+      16384,
+      128,
+      "peaked"
+    ],
+    [
+      32769,
+      127,
+      "normal"
+    ],
+    [
+      32769,
+      127,
+      "offset"
+    ],
+    [
+      32769,
+      127,
+      "peaked"
+    ],
+    [
+      65535,
+      125,
+      "normal"
+    ],
+    [
+      65535,
+      125,
+      "offset"
+    ],
+    [
+      65535,
+      125,
+      "peaked"
+    ]
+  ],
+  "shape_seed_start": 9000,
+  "budget": 4,
+  "repair_budget": 1,
+  "source_sha256": {
+    "link.py": "d156908d3bdc8ce797f45a1de6837579a5725c1de6ace4cb7a854266b89c55a8",
+    "worker.py": "a0a4dfba2fb6bd718a0ef97a4421f300bf2d77533f08a1893eb0215d71cd455f",
+    "final.py": "bc62b9210a355d6fe5b57a4539db7a845b2659fd3db700d785d0a47ede17f223",
+    "replay.py": "e0f66e4ba7bcc9cdc4dc97b74622af42625212689704662d37c33f6e90a7eaf1",
+    "space.py": "a9fce1a1bc533710405e2eda1624a25d4612b6f66ec33fab18eb2a5d68960111",
+    "driver.py": "1591fa65b71cab530e0305af56177ab01fc7aacf30cdd2d14afe7f9a0d40c90f"
+  }
+}

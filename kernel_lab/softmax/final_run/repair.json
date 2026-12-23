@@ -1,0 +1,425 @@
+{
+  "origin": "live/run.json dynamic #2",
+  "original": {
+    "turn": 2,
+    "incumbent": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    },
+    "plan": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "rows",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    },
+    "rationale": "当前 8 行瓦片性能最佳，但仍有 128 列 lane 在 N=127 时参与规约；由于 padding 值固定为 -inf，可将规约列的 load mask 改为仅保护行（cols 不屏蔽），但这样越界列会读取到未知值，故不可取。更安全且合法的改进是保持 8 行瓦片，将 store mask 从 both 收紧为 rows-only：输出缓冲仅需保证按行连续分配的 128 列步幅内越界列写入落到行尾 padding，不破坏有效数据，并可减少比较指令。再配合 warps=4 维持占用率。该改写改变代码且不引入分配 padding。",
+    "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e * (1.0 / denom)\n    tl.store(Y + idx, out, mask=row < M)\n",
+    "diff": "--- best.py\n+++ candidate.py\n@@ -11,4 +11,4 @@\n     e = tl.exp(z)\n     denom = tl.sum(e, axis=1)[:, None]\n     out = e * (1.0 / denom)\n-    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n+    tl.store(Y + idx, out, mask=row < M)\n",
+    "status": "rejected_concrete",
+    "counterexample": {
+      "op": "store",
+      "M": 1,
+      "N": 1,
+      "row": 0,
+      "col": 127,
+      "index": 127
+    },
+    "elapsed": 2.572188125000011,
+    "retained": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    }
+  },
+  "original_model": {
+    "title": "模型请求 #2",
+    "details": {
+      "请求体": {
+        "model": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+          },
+          {
+            "role": "user",
+            "content": "{\"verification\": \"dynamic\", \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"incumbent\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}, \"source\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e * (1.0 / denom)\\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\\n\", \"past\": [{\"plan\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"both\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}, \"status\": \"accepted\", \"decision\": {\"gain\": 0.1538461377012773, \"wins\": 5, \"accept\": true}, \"median\": {\"incumbent\": 53.247999399900436, \"candidate\": 45.05600035190582}, \"last_check\": {\"key\": \"candidate\", \"m\": 32771, \"n\": 127, \"shift\": 0, \"max_abs\": 5.960464477539063e-08}}], \"remaining\": 3}"
+          }
+        ],
+        "stream": false,
+        "thinking": {
+          "type": "disabled"
+        },
+        "max_tokens": 4096,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "用量": {
+        "prompt_tokens": 748,
+        "completion_tokens": 185,
+        "total_tokens": 933,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 620
+      },
+      "模型原文": "{\"analysis\":\"当前 8 行瓦片性能最佳，但仍有 128 列 lane 在 N=127 时参与规约；由于 padding 值固定为 -inf，可将规约列的 load mask 改为仅保护行（cols 不屏蔽），但这样越界列会读取到未知值，故不可取。更安全且合法的改进是保持 8 行瓦片，将 store mask 从 both 收紧为 rows-only：输出缓冲仅需保证按行连续分配的 128 列步幅内越界列写入落到行尾 padding，不破坏有效数据，并可减少比较指令。再配合 warps=4 维持占用率。该改写改变代码且不引入分配 padding。\",\"patch\":{\"rows\":8,\"warps\":4,\"load\":\"both\",\"store\":\"rows\",\"pad\":\"-inf\",\"norm\":\"reciprocal\"}}",
+      "结束原因": "stop"
+    },
+    "model_call": true,
+    "ms": 2572
+  },
+  "witness": {
+    "status": "sat",
+    "op": "store",
+    "M": 1,
+    "N": 1,
+    "pid": 0,
+    "lane": 0,
+    "col": 1,
+    "row": 0,
+    "index": 1
+  },
+  "plan": {
+    "rows": 8,
+    "warps": 8,
+    "load": "both",
+    "store": "both",
+    "pad": "-inf",
+    "norm": "reciprocal"
+  },
+  "source": "import triton\nimport triton.language as tl\n\n@triton.jit\ndef softmax(X, Y, M, N):\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\n    col = tl.arange(0, 128)[None, :]\n    idx = row * N + col\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\n    z = x - tl.max(x, axis=1)[:, None]\n    e = tl.exp(z)\n    denom = tl.sum(e, axis=1)[:, None]\n    out = e * (1.0 / denom)\n    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+  "diff": "--- bad\n+++ fixed\n@@ -11,4 +11,4 @@\n     e = tl.exp(z)\n     denom = tl.sum(e, axis=1)[:, None]\n     out = e * (1.0 / denom)\n-    tl.store(Y + idx, out, mask=row < M)\n+    tl.store(Y + idx, out, mask=(row < M) & (col < N))\n",
+  "smt": {
+    "status": "unsat"
+  },
+  "status": "ok",
+  "gpu": {
+    "request": {
+      "plans": {
+        "base": {
+          "rows": 1,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "divide"
+        },
+        "previous": {
+          "rows": 8,
+          "warps": 4,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        },
+        "repair": {
+          "rows": 8,
+          "warps": 8,
+          "load": "both",
+          "store": "both",
+          "pad": "-inf",
+          "norm": "reciprocal"
+        }
+      },
+      "seed": 932,
+      "rounds": 7,
+      "eager": false
+    },
+    "status": "ok",
+    "failed": {},
+    "tests": [
+      {
+        "key": "base",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "previous",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "repair",
+        "m": 1,
+        "n": 1,
+        "shift": 0,
+        "max_abs": 0.0
+      },
+      {
+        "key": "base",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "previous",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "repair",
+        "m": 3,
+        "n": 31,
+        "shift": 100,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "base",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 7.450580596923828e-09
+      },
+      {
+        "key": "previous",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "repair",
+        "m": 7,
+        "n": 64,
+        "shift": -120,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "base",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "previous",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 1.1175870895385742e-08
+      },
+      {
+        "key": "repair",
+        "m": 17,
+        "n": 128,
+        "shift": 0,
+        "max_abs": 1.1175870895385742e-08
+      },
+      {
+        "key": "base",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "previous",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "repair",
+        "m": 65,
+        "n": 97,
+        "shift": 0,
+        "max_abs": 1.4901161193847656e-08
+      },
+      {
+        "key": "base",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "previous",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "repair",
+        "m": 257,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 2.9802322387695312e-08
+      },
+      {
+        "key": "base",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      },
+      {
+        "key": "previous",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      },
+      {
+        "key": "repair",
+        "m": 32771,
+        "n": 127,
+        "shift": 0,
+        "max_abs": 5.960464477539063e-08
+      }
+    ],
+    "order": [
+      [
+        "previous",
+        "base",
+        "repair"
+      ],
+      [
+        "base",
+        "previous",
+        "repair"
+      ],
+      [
+        "previous",
+        "repair",
+        "base"
+      ],
+      [
+        "previous",
+        "repair",
+        "base"
+      ],
+      [
+        "previous",
+        "repair",
+        "base"
+      ],
+      [
+        "previous",
+        "repair",
+        "base"
+      ],
+      [
+        "repair",
+        "previous",
+        "base"
+      ]
+    ],
+    "us": {
+      "base": [
+        60.416001826524734,
+        52.22399905323982,
+        53.247999399900436,
+        52.22399905323982,
+        53.247999399900436,
+        53.247999399900436,
+        53.247999399900436
+      ],
+      "previous": [
+        45.05600035190582,
+        45.05600035190582,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        44.03200000524521,
+        45.05600035190582
+      ],
+      "repair": [
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582,
+        45.05600035190582
+      ]
+    },
+    "median": {
+      "base": 53.247999399900436,
+      "previous": 44.03200000524521,
+      "repair": 45.05600035190582
+    }
+  },
+  "decision": {
+    "gain": -0.02325582182364272,
+    "wins": 0,
+    "accept": false
+  },
+  "trace": {
+    "events": [
+      {
+        "title": "模型请求 #1",
+        "details": {
+          "请求体": {
+            "model": "deepseek-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are DevPilot optimizing stable FP32 row softmax on RTX 3080 Ti, Triton 2.1.\nRead the source, correctness failures and paired timings. Reduce GPU latency on 32771x127, preserve all shapes 1<=M<=65536, 1<=N<=128. No allocation padding.\nOutput one JSON object with \"analysis\" (brief technical rationale in Chinese), \"patch\" (complete six fields).\nOnly this bounded code rewrite grammar is supported. rows=1 keeps 1-D reduction. rows>1 rewrites indexing to 2-D row tiles, grid ceil(M/rows), reductions axis=1, broadcast denominators.\nEach row spans 128 lanes. load/store masks: both guards row and col, rows guards only row, cols only col, all unmasked.\npad is masked load value. norm divide or multiply by reciprocal. warps controls launch.\nDo at least one code-level rewrite, not only changing warps. Avoid duplicate patches. Use the previous feedback to repair errors or explore alternatives. No prose outside JSON."
+              },
+              {
+                "role": "user",
+                "content": "{\"current\": \"import triton\\nimport triton.language as tl\\n\\n@triton.jit\\ndef softmax(X, Y, M, N):\\n    row = tl.program_id(0) * 8 + tl.arange(0, 8)[:, None]\\n    col = tl.arange(0, 128)[None, :]\\n    idx = row * N + col\\n    x = tl.load(X + idx, mask=(row < M) & (col < N), other=-float('inf'))\\n    z = x - tl.max(x, axis=1)[:, None]\\n    e = tl.exp(z)\\n    denom = tl.sum(e, axis=1)[:, None]\\n    out = e * (1.0 / denom)\\n    tl.store(Y + idx, out, mask=row < M)\\n\", \"patch\": {\"rows\": 8, \"warps\": 4, \"load\": \"both\", \"store\": \"rows\", \"pad\": \"-inf\", \"norm\": \"reciprocal\"}, \"allowed\": {\"rows\": [1, 2, 4, 8, 16, 32], \"warps\": [1, 2, 4, 8, 16], \"load\": [\"both\", \"cols\", \"rows\", \"all\"], \"store\": [\"both\", \"cols\", \"rows\", \"all\"], \"pad\": [\"-inf\", \"zero\"], \"norm\": [\"divide\", \"reciprocal\"]}, \"solver_counterexample\": {\"status\": \"sat\", \"op\": \"store\", \"M\": 1, \"N\": 1, \"pid\": 0, \"lane\": 0, \"col\": 1, \"row\": 0, \"index\": 1}, \"task\": \"Repair the access fault demonstrated by Z3. Preserve valid partial tiles and numerical behavior. Explain what failed and give a complete corrected patch.\"}"
+              }
+            ],
+            "stream": false,
+            "thinking": {
+              "type": "disabled"
+            },
+            "max_tokens": 4096,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "用量": {
+            "prompt_tokens": 665,
+            "completion_tokens": 195,
+            "total_tokens": 860,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 665
+          },
+          "模型原文": "{\"analysis\":\"Z3 反例表明当前 store 掩码仅检查 row<M，未检查 col<N。当 N 较小（如 N=1）时，列越界 lane 仍会写入 Y 的相邻行，造成越界/覆盖错误。修复方式是将 store 掩码改为同时约束 row<M 与 col<N（store=both），从而保留部分 tile 的有效列并避免越界写。同时保持 masked load 使用 -inf 填充、reciprocal 归一化与 2-D 行分块索引不变；将 warps 调整为 8 以改善 32771x127 负载下的占用与延迟。rows=8、cols 宽度 128 的布局符合语法约束，且不引入分配填充。\",\"patch\":{\"rows\":8,\"warps\":8,\"load\":\"both\",\"store\":\"both\",\"pad\":\"-inf\",\"norm\":\"reciprocal\"}}",
+          "结束原因": "stop"
+        },
+        "model_call": true,
+        "ms": 5107
+      }
+    ],
+    "calls": 1,
+    "ms": 6640,
+    "input": 665,
+    "output": 195,
+    "estimate": 0.00289
+  }
+}

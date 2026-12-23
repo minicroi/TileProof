@@ -1,0 +1,13 @@
+arm,round,rows,warps,load,store,pad,norm,status,before_us,proposed_us,retained_us,offline_smt,elapsed
+grid,1,1,1,both,both,-inf,divide,accepted,52.22399905323982,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",0.7592772499999683
+grid,2,2,2,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",1.099712457999999
+grid,3,4,4,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",0.7761946250000165
+grid,4,8,4,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",2.3639026670000476
+dynamic,1,8,4,both,both,-inf,divide,accepted,52.22399905323982,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",3.1430161659999953
+dynamic,2,8,4,both,both,-inf,reciprocal,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",3.049870207999959
+dynamic,3,16,4,both,both,-inf,divide,not_improved,45.05600035190582,46.08000069856644,45.05600035190582,"{""status"": ""unsat""}",5.992351165999992
+dynamic,4,8,2,both,both,-inf,reciprocal,accepted,45.05600035190582,44.03200000524521,44.03200000524521,"{""status"": ""unsat""}",5.324758750000001
+smt,1,8,4,both,both,-inf,divide,accepted,52.22399905323982,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",2.8682410420000224
+smt,2,16,8,both,both,-inf,divide,not_improved,45.05600035190582,45.05600035190582,45.05600035190582,"{""status"": ""unsat""}",8.99322087500002
+smt,3,32,4,both,both,-inf,divide,not_improved,45.05600035190582,52.22399905323982,45.05600035190582,"{""status"": ""unsat""}",4.613527125000019
+smt,4,8,4,both,both,-inf,reciprocal,not_improved,44.03200000524521,45.05600035190582,44.03200000524521,"{""status"": ""unsat""}",3.1558455420000087

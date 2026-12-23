@@ -1,0 +1,3 @@
+dynamic_reject,solver,combinations
+False,unsat,9
+True,sat,87

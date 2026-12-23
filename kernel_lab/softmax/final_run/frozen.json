@@ -1,0 +1,76 @@
+{
+  "plans": {
+    "base": {
+      "rows": 1,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    "grid": {
+      "rows": 1,
+      "warps": 1,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    "dynamic": {
+      "rows": 8,
+      "warps": 2,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    },
+    "smt": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    "old_grid": {
+      "rows": 1,
+      "warps": 1,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    },
+    "old_dynamic": {
+      "rows": 4,
+      "warps": 2,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "reciprocal"
+    },
+    "old_smt": {
+      "rows": 8,
+      "warps": 4,
+      "load": "both",
+      "store": "both",
+      "pad": "-inf",
+      "norm": "divide"
+    }
+  },
+  "aliases": {
+    "base": "base",
+    "grid": "grid",
+    "dynamic": "dynamic",
+    "smt": "smt",
+    "old_grid": "grid",
+    "old_dynamic": "old_dynamic",
+    "old_smt": "smt"
+  },
+  "device": {
+    "device": "NVIDIA GeForce RTX 3080 Ti",
+    "torch": "2.1.2+cu118",
+    "triton": "2.1.0",
+    "cuda": "11.8",
+    "python": "3.10.8"
+  }
+}

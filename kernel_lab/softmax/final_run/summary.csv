@@ -1,0 +1,9 @@
+arm,passed,total,faster,equal,slower,median_ratio,cross_shape_regression
+base,24,24,0,24,0,1.0,False
+grid,24,24,19,5,0,1.1829268054623632,False
+dynamic,24,24,19,3,2,1.1975308453450264,True
+smt,24,24,19,3,2,1.1917886676650045,True
+old_grid,24,24,19,5,0,1.1829268054623632,False
+old_dynamic,24,24,19,4,1,1.1917886676650045,True
+old_smt,24,24,19,3,2,1.1917886676650045,True
+torch,24,24,19,5,0,1.1829268054623632,False
